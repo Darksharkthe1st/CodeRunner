@@ -49,7 +49,7 @@ public class CodeSubmission {
     public List<String> getCommandByFiles(String language, File codeFile, File dirFile, File inputFile) {
         List<String> cmds = new java.util.ArrayList<>(List.of("docker", "run", "--name", dirFile.getName(), /*, "--pids-limit=64", "--memory=256m", "--cpus=0.5",*/ "--rm", "-v", dirFile.getAbsolutePath() + ":/sandbox"));
         cmds.addAll(switch (language) {
-            case "c" -> List.of("alpine:latest", "sh", "-c", "apk add --no-cache gcc musl-dev > none.txt && " + "gcc sandbox/" + codeFile.getName() + " -o sandbox/main && ./sandbox/main < sandbox/" + inputFile.getName());
+            case "c" -> List.of("coderunner-gcc:latest", "sh", "-c", /*"apk add --no-cache gcc musl-dev > none.txt && " +*/ "gcc sandbox/" + codeFile.getName() + " -o sandbox/main && ./sandbox/main < sandbox/" + inputFile.getName());
             case "python" -> List.of("python:3.12-alpine", "sh", "-c", "python3 sandbox/" + codeFile.getName() + " < sandbox/" + inputFile.getName());
             case "java" -> List.of("eclipse-temurin:21-alpine", "sh", "-c", "java sandbox/" + codeFile.getName() + " < sandbox/" + inputFile.getName());
             default -> List.of("FAILURE");
@@ -141,6 +141,7 @@ public class CodeSubmission {
 
         System.out.println("Step 1");
 
+        long startTime = System.currentTimeMillis();
         //Blank values for now:
         exec.success = false;
         exec.runtime = -1;
@@ -171,6 +172,7 @@ public class CodeSubmission {
 
         //Run the process, wait until complete
         runProcess(process, processBuilder, exec, language, dirFile);
+        exec.runtime = (System.currentTimeMillis() - startTime) / 1000.0;
 
         System.out.println("Step 4");
 
@@ -282,7 +284,7 @@ public class CodeSubmission {
 
         //wait for the process to finish
         try {
-            process.waitFor(60, TimeUnit.SECONDS);
+            process.waitFor(TIME_LIMIT_SECS, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             exec.exitStatus += "Failed to poll program\n";
         }
