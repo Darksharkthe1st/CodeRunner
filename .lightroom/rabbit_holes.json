@@ -1,0 +1,72 @@
+[
+  {
+    "signal_id": "docker_rce",
+    "display_name": "Docker-sandboxed remote code execution",
+    "rationale": "The core differentiator of CodeRunner is isolated multi-language execution via Docker volume mounts, custom GCC image, DinD production setup, and container lifecycle management. CodeSubmission.java (380+ lines) and 15+ commits trace Docker evolution from first prototype to production DinD — enough for a strong 'built secure RCE platform' resume bullet.",
+    "search_paths": [
+      "src/main/java/com/cr/coderunner/model/CodeSubmission.java",
+      "Dockerfile",
+      "docker-entrypoint.sh",
+      "docker/Dockerfile.gcc",
+      "CaddyDeployment/docker-compose.yml"
+    ],
+    "priority": 1,
+    "confidence": 0.95
+  },
+  {
+    "signal_id": "async_queue",
+    "display_name": "Async execution queue & concurrency",
+    "rationale": "CodeExecutionService implements a production-style job queue: 10-worker ExecutorService, UUID-based polling API, ConcurrentHashMap tracking, and @Scheduled stale-job cleanup. Merged via PR #2 (queueing branch) with frontend polling in App.jsx — strong system design evidence for backend/interview discussions.",
+    "search_paths": [
+      "src/main/java/com/cr/coderunner/service/CodeExecutionService.java",
+      "src/main/java/com/cr/coderunner/model/CodeExecution.java",
+      "src/main/java/com/cr/coderunner/controller/IDEController.java",
+      "cr-frontend/src/App.jsx"
+    ],
+    "priority": 2,
+    "confidence": 0.90
+  },
+  {
+    "signal_id": "langchain4j_agent",
+    "display_name": "LangChain4j AI agent with tool invocation",
+    "rationale": "Recent commits (dfee98a through 3d4fbc6) built a full AI assistant: Gemini 2.5 Flash via @AiService, autonomous code testing via @Tool on CodeExecutionTools, multi-message chat with code/error context, and react-markdown UI. This is a timely, differentiated AI-engineering talking point with 10+ commits of dedicated work.",
+    "search_paths": [
+      "src/main/java/com/cr/coderunner/service/CodeHelperAssistant.java",
+      "src/main/java/com/cr/coderunner/service/CodeExecutionTools.java",
+      "src/main/java/com/cr/coderunner/service/LLMConfig.java",
+      "src/main/java/com/cr/coderunner/controller/LLMController.java",
+      "cr-frontend/src/components/ChatInterface.jsx"
+    ],
+    "priority": 3,
+    "confidence": 0.88
+  },
+  {
+    "signal_id": "fullstack_ide",
+    "display_name": "Full-stack IDE (React + Spring Boot)",
+    "rationale": "25+ commits on the frontend alone: Monaco editor, Tailwind terminal theme, split-pane draggable UI, stdin support, execution animations, and API polling client wired to Spring Boot REST endpoints. Demonstrates end-to-end full-stack capability beyond a backend-only side project.",
+    "search_paths": [
+      "cr-frontend/src/App.jsx",
+      "cr-frontend/src/components/CodeEditor.jsx",
+      "cr-frontend/src/components/Terminal.jsx",
+      "cr-frontend/src/components/ChatInterface.jsx",
+      "cr-frontend/package.json"
+    ],
+    "priority": 4,
+    "confidence": 0.85
+  },
+  {
+    "signal_id": "observability_devops",
+    "display_name": "Observability, deployment & performance benchmarking",
+    "rationale": "Merged metering branch (PR #1) added Micrometer @Timed metrics and Prometheus scrape config. Deployment spans Fly.io CD pipeline, Caddy TLS proxy, DinD compose stack, and a Python benchmark suite measuring latency/concurrency against live Oracle Cloud — enough for a DevOps/performance resume bullet.",
+    "search_paths": [
+      "configs/prometheus.yml",
+      "src/main/java/com/cr/coderunner/CodeRunnerApplication.java",
+      "src/main/java/com/cr/coderunner/controller/IDEController.java",
+      ".github/workflows/fly-deploy.yml",
+      "metrics/benchmark.py",
+      "CaddyDeployment/"
+    ],
+    "priority": 5,
+    "confidence": 0.80
+  }
+]
