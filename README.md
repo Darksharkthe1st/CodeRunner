@@ -2,8 +2,6 @@
 
 Full-stack web IDE for writing, compiling, and executing code in multiple languages. Built with **React** and **Spring Boot** with **Docker** containerization and **LangChain4j AI agent** for intelligent code assistance.
 
-**LIVE**: [https://code-runner-eta.vercel.app/](https://code-runner-eta.vercel.app/)
-
 ## Features
 
 ### Core Functionality
